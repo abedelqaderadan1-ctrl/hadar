@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מגה אלקטרית – המשחק המלא</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d0d1a;
+            --card-red: #e94560;
+            --card-orange: #f08a5d;
+            --card-yellow: #f8b400;
+            --card-green: #0fdb84;
+            --accent: #4ecca3;
+            --text: #eef2ff;
+            --modal-bg: #111128;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* animated bg stars */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 45% 70%, rgba(255,255,255,0.4) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 80% 15%, rgba(255,255,255,0.6) 0%, transparent 100%),
+                radial-gradient(1px 1px at 60% 40%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                radial-gradient(2px 2px at 30% 55%, rgba(78,204,163,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 90% 80%, rgba(255,255,255,0.5) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== HEADER ===== */
+        .site-header {
+            width: 100%;
+            text-align: center;
+            padding: 28px 20px 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .site-header h1 {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            background: linear-gradient(90deg, var(--card-green), var(--accent), var(--card-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .site-header p {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 4px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* ===== INSTRUCTIONS ===== */
+        .instructions-header {
+            background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(78,204,163,0.4);
+            border-radius: 18px;
+            padding: 18px 28px;
+            margin: 16px 20px;
+            text-align: center;
+            max-width: 800px;
+            width: 92%;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(6px);
+        }
+
+        .instructions-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .instructions-header p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .motto {
+            font-style: italic;
+            color: var(--card-yellow);
+            font-weight: 700;
+            margin-top: 10px !important;
+            font-size: 1rem !important;
+        }
+
+        /* ===== GAME GRID ===== */
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 94%;
+            max-width: 960px;
+            margin: 10px 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .column {
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 14px 24px;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+            min-height: 260px;
+        }
+
+        .column::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, rgba(255,255,255,0.18) 0%, transparent 60%);
+            border-radius: inherit;
+        }
+
+        .column:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .col-label {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 6px;
+        }
+
+        .column h3 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            margin-bottom: 14px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .card-stack {
+            width: 100%;
+            flex: 1;
+            background: rgba(0,0,0,0.2);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            border: 2px dashed rgba(255,255,255,0.4);
+            gap: 8px;
+            padding: 14px;
+            transition: background 0.3s;
+        }
+
+        .column:hover .card-stack {
+            background: rgba(0,0,0,0.3);
+        }
+
+        .card-emoji { font-size: 44px; }
+        .card-hint {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.55);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        /* progress dots */
+        .progress-dots {
+            display: flex;
+            gap: 5px;
+            margin-top: 12px;
+        }
+        .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            transition: background 0.3s;
+        }
+        .dot.done { background: rgba(255,255,255,0.9); }
+
+        .red    { background: linear-gradient(145deg, #e94560, #c73050); }
+        .orange { background: linear-gradient(145deg, #f08a5d, #d06a3d); }
+        .yellow { background: linear-gradient(145deg, #f8b400, #d89400); }
+        .green  { background: linear-gradient(145deg, #0fdb84, #0ab868); }
+
+        /* ===== MODAL ===== */
+        #modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5,5,20,0.92);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+
+        #modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--modal-bg);
+            border: 1.5px solid rgba(78,204,163,0.3);
+            color: var(--text);
+            width: 90%;
+            max-width: 560px;
+            padding: 36px 32px;
+            border-radius: 26px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transform: scale(0.1) rotate(-8deg);
+            opacity: 0;
+            transition: transform 0.5s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+        }
+
+        #modal.active .modal-content {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+        }
+
+        .modal-content h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--text);
+        }
+
+        .modal-tag {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* options */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .options-btn {
+            display: block;
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid rgba(255,255,255,0.12);
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-family: 'Heebo', sans-serif;
+            font-weight: 600;
+            color: var(--text);
+            text-align: right;
+            transition: background 0.2s, border-color 0.2s, transform 0.15s;
+        }
+
+        .options-btn:hover {
+            background: rgba(78,204,163,0.12);
+            border-color: var(--accent);
+            transform: translateX(-4px);
+        }
+
+        .options-btn.correct {
+            background: rgba(15,219,132,0.25);
+            border-color: var(--card-green);
+        }
+
+        .options-btn.wrong {
+            background: rgba(233,69,96,0.25);
+            border-color: var(--card-red);
+        }
+
+        /* click challenge */
+        .click-circle {
+            width: 130px; height: 130px;
+            background: radial-gradient(circle, #e94560, #a02040);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 900;
+            cursor: pointer;
+            margin: 0 auto;
+            transition: transform 0.08s;
+            box-shadow: 0 0 30px rgba(233,69,96,0.5);
+            user-select: none;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .click-circle:active { transform: scale(0.9); }
+
+        .timer-display {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--card-yellow);
+            line-height: 1;
+        }
+
+        /* result panel */
+        .result-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .result-icon { font-size: 3rem; }
+
+        .result-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            background: rgba(255,255,255,0.05);
+            border-radius: 14px;
+            padding: 14px 18px;
+        }
+
+        .back-btn {
+            padding: 14px 36px;
+            background: linear-gradient(90deg, var(--accent), #2aa88e);
+            border: none;
+            border-radius: 50px;
+            color: #0d1a15;
+            font-size: 1rem;
+            font-weight: 900;
+            font-family: 'Heebo', sans-serif;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 6px 20px rgba(78,204,163,0.4);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(78,204,163,0.5);
+        }
+
+        /* jump countdown */
+        .jump-anim {
+            font-size: 5rem;
+            animation: bounce 0.5s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to   { transform: translateY(-14px); }
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            margin-top: auto;
+            padding: 16px;
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.2);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            z-index: 1;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ===== WELCOME SCREEN ===== */
+        #welcome-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 500;
+            display: flex !important;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px 20px 40px;
+            overflow-y: auto;
+        }
+
+        .welcome-inner {
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            animation: fadeInUp 0.8s ease both;
+            padding-top: 24px;
+            padding-bottom: 40px;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-logo {
+            font-size: 3.5rem;
+            filter: drop-shadow(0 0 30px rgba(78,204,163,0.8));
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { filter: drop-shadow(0 0 20px rgba(78,204,163,0.6)); }
+            to   { filter: drop-shadow(0 0 50px rgba(248,180,0,0.9)); }
+        }
+
+        .welcome-title {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            background: linear-gradient(90deg, var(--card-green), var(--accent), var(--card-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+        }
+
+        .welcome-sub {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin: -12px 0 0;
+        }
+
+        .welcome-text {
+            background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(78,204,163,0.3);
+            border-radius: 18px;
+            padding: 22px 28px;
+            text-align: right;
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .welcome-greeting {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .welcome-text p {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .welcome-text strong {
+            color: var(--card-yellow);
+        }
+
+        .welcome-btns {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .welcome-btn {
+            padding: 16px 36px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            font-family: 'Heebo', sans-serif;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-instructions {
+            background: rgba(255,255,255,0.07);
+            border: 1.5px solid rgba(78,204,163,0.4);
+            color: var(--text);
+        }
+
+        .btn-instructions:hover {
+            background: rgba(78,204,163,0.12);
+            transform: translateY(-3px);
+        }
+
+        .btn-start {
+            background: linear-gradient(90deg, var(--accent), #2aa88e);
+            color: #0d1a15;
+            box-shadow: 0 6px 25px rgba(78,204,163,0.45);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 35px rgba(78,204,163,0.6);
+        }
+
+        /* ===== INSTRUCTIONS OVERLAY ===== */
+        #instructions-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5,5,20,0.95);
+            z-index: 600;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        #instructions-overlay.active { display: flex; }
+
+        .instr-box {
+            background: var(--modal-bg);
+            border: 1.5px solid rgba(78,204,163,0.3);
+            border-radius: 26px;
+            max-width: 680px;
+            width: 100%;
+            padding: 36px 34px 30px;
+            position: relative;
+            margin: auto;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.7);
+            animation: fadeInUp 0.4s ease both;
+        }
+
+        .instr-close {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(255,255,255,0.08);
+            border: none;
+            border-radius: 50%;
+            width: 36px; height: 36px;
+            color: var(--text);
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: 'Heebo', sans-serif;
+        }
+
+        .instr-close:hover { background: rgba(233,69,96,0.3); }
+
+        .instr-title {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .instr-content {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-align: right;
+        }
+
+        .instr-intro {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .instr-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .step-icon { font-size: 1.6rem; flex-shrink: 0; }
+
+        .red-step    { background: rgba(233,69,96,0.12); border: 1px solid rgba(233,69,96,0.3); }
+        .orange-step { background: rgba(240,138,93,0.12); border: 1px solid rgba(240,138,93,0.3); }
+        .yellow-step { background: rgba(248,180,0,0.12); border: 1px solid rgba(248,180,0,0.3); }
+        .green-step  { background: rgba(15,219,132,0.12); border: 1px solid rgba(15,219,132,0.3); }
+
+        .instr-content p {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .instr-content strong { color: var(--accent); }
+
+        .instr-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 2px;
+        }
+
+        .instr-motto {
+            background: rgba(248,180,0,0.1);
+            border: 1px solid rgba(248,180,0,0.35);
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-style: italic;
+            font-weight: 700;
+            color: var(--card-yellow);
+            font-size: 1rem;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .instr-ready {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent) !important;
+        }
+
+        /* ===== GAME WRAPPER ===== */
+        #game-wrapper {
+            display: none !important;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- ===== WELCOME SCREEN ===== -->
+    <div id="welcome-screen">
+        <div class="welcome-inner">
+            <div class="welcome-logo">⚡</div>
+            <h1 class="welcome-title">מגה אלקטרית</h1>
+            <p class="welcome-sub">בחזרה אל הירח</p>
+
+            <div class="welcome-text">
+                <p class="welcome-greeting">ברוכים הבאים...</p>
+                <p>מיד השיגור יתחיל וטיל ה-SLS ישגר את חללית האוריון אל הירח. יחד איתה ישוגרו <strong>10 ננו לוויינים</strong>, שלכל אחד מהם תפקיד מאוד חשוב בחלל.</p>
+                <p>כדי להבטיח את קיומם ומילוי תפקידם בחלל, יצרנו את <strong>מגה אלקטרית</strong> — מנגנון קטן שממיר את רעידות הטיל והופך אותם לחשמל שמטעין את הלוויינים, וכך בעת שיגורם הם יוכלו לפתוח את הלוחות הסולאריים שלהם ולתפקד בחלל.</p>
+            </div>
+
+            <div class="welcome-btns">
+                <button class="welcome-btn btn-instructions" onclick="showInstructions()">📋 הוראות המשחק</button>
+                <button class="welcome-btn btn-start" onclick="startGame()">🚀 התחל משחק</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== INSTRUCTIONS OVERLAY ===== -->
+    <div id="instructions-overlay">
+        <div class="instr-box">
+            <button class="instr-close" onclick="closeInstructions()">✕</button>
+            <h2 class="instr-title">📋 הוראות המשחק</h2>
+            <div class="instr-content">
+                <p class="instr-intro">למשחק <strong>מגה אלקטרית – בחזרה אל הירח</strong> ארבעה שלבים, בדיוק כמו המנגנון שפיתחנו:</p>
+
+                <div class="instr-step red-step">
+                    <span class="step-icon">🌊</span>
+                    <div><strong>שלב רעידות הטיל</strong><br>בעת השיגור, הטיל נע ורועד.</div>
+                </div>
+                <div class="instr-step orange-step">
+                    <span class="step-icon">⚡</span>
+                    <div><strong>שלב קצירת האנרגיה</strong><br>דיסק פיזואלקטרי אוסף את אנרגיית התנועה שהטיל מייצר והופך אותה לאנרגיה חשמלית.</div>
+                </div>
+                <div class="instr-step yellow-step">
+                    <span class="step-icon">🔋</span>
+                    <div><strong>שלב יישור ואגירת האנרגיה</strong><br>רכיבים במנגנון מיישרים את הזרם ואוגרים אותו, כדי שיסופק ללוויינים בעוצמה ובכיוון קבוע.</div>
+                </div>
+                <div class="instr-step green-step">
+                    <span class="step-icon">🚀</span>
+                    <div><strong>שלב טעינת הלוויינים</strong><br>האנרגיה מועברת אל הלוויינים ומזינה אותם.</div>
+                </div>
+
+                <div class="instr-divider"></div>
+
+                <p>במשחק זה תעברו במסלול שלפניכם את כל השלבים — <strong>מכדור הארץ ועד הירח</strong>. המטרה היא לעבור את המסלול ולהגיע ראשונים אל הירח.</p>
+                <p>בכל פעם בתורכם תטילו את הקובייה ותתקדמו על המסלול עם הלוויין שלכם לפי מספר הצעדים על הקובייה.</p>
+                <p>במסלול על הרצפה ישנן <strong>משבצות רגילות</strong> עם שם השלב, וישנן <strong>משבצות עם ברק ⚡</strong> — במשבצות אלו עליכם לגשת למסך הטאץ׳, לבחור את השלב שבו אתם נמצאים ולבצע את המשימה. רק ביצוע מלא של המשימה יאפשר לכם להישאר על המשבצת. תשובה שגויה או ביצוע חסר יחזירו אתכם למשבצת ממנה יצאתם.</p>
+
+                <div class="instr-motto">💡 "לא כל מה שרועד, פוחד — עם מחשבה ותושייה הוא הופך לטעינה"</div>
+                <p class="instr-ready">מוכנים?...... צאו לדרך! 🌙</p>
+
+                <button class="welcome-btn btn-start" style="width:100%;margin-top:4px" onclick="closeInstructions(); startGame()">🚀 בואו נתחיל!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== GAME ===== -->
+    <div id="game-wrapper">
+
+    <header class="site-header">
+        <h1>⚡ מגה אלקטרית</h1>
+        <p>המשחק המלא • שגרו את הלוויינים</p>
+    </header>
+
+    <div class="instructions-header">
+        <h2>📋 הוראות המשחק</h2>
+        <p>לחצו על אחת העמודות כדי לפתוח קלף משימה או שאלה.</p>
+        <p>עליכם להשלים את כל שלבי הדרך כדי לשגר את הלוויינים בהצלחה!</p>
+        <p class="motto">💡 "לא כל מה שרועד, פוחד. עם מחשבה ותושייה הוא הופך לטעינה!"</p>
+    </div>
+
+    <div class="game-container">
+        <div class="column red" id="col-red" onclick="openCard('red')">
+            <div class="col-label">שלב ראשון</div>
+            <h3>🌊 רעידות הטיל</h3>
+            <div class="card-stack">
+                <div class="card-emoji">🎴</div>
+                <div class="card-hint">לחץ לפתיחה</div>
+            </div>
+            <div class="progress-dots" id="dots-red"></div>
+        </div>
+
+        <div class="column orange" id="col-orange" onclick="openCard('orange')">
+            <div class="col-label">שלב שני</div>
+            <h3>⚡ קצירת האנרגיה</h3>
+            <div class="card-stack">
+                <div class="card-emoji">🎴</div>
+                <div class="card-hint">לחץ לפתיחה</div>
+            </div>
+            <div class="progress-dots" id="dots-orange"></div>
+        </div>
+
+        <div class="column yellow" id="col-yellow" onclick="openCard('yellow')">
+            <div class="col-label">שלב שלישי</div>
+            <h3>🔋 יישור ואגירת אנרגיה</h3>
+            <div class="card-stack">
+                <div class="card-emoji">🎴</div>
+                <div class="card-hint">לחץ לפתיחה</div>
+            </div>
+            <div class="progress-dots" id="dots-yellow"></div>
+        </div>
+
+        <div class="column green" id="col-green" onclick="openCard('green')">
+            <div class="col-label">שלב רביעי</div>
+            <h3>🚀 טעינת הלוויינים</h3>
+            <div class="card-stack">
+                <div class="card-emoji">🎴</div>
+                <div class="card-hint">לחץ לפתיחה</div>
+            </div>
+            <div class="progress-dots" id="dots-green"></div>
+        </div>
+    </div>
+
+    <div id="modal">
+        <div class="modal-content" id="modal-body"></div>
+    </div>
+
+    </div><!-- /game-wrapper -->
+
+    <footer>מגה אלקטרית © 2025 • כל הזכויות שמורות</footer>
+
+    <script>
+        // Shuffle array (Fisher-Yates)
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // Build randomized opts + ans for a question at render time
+        function buildOpts(q) {
+            const prefixes = ['א', 'ב', 'ג', 'ד'];
+            const pool = shuffle([q.correct, ...q.wrongs]);
+            const opts = pool.map((text, i) => `${prefixes[i]}. ${text}`);
+            const ans = opts.find(o => o.slice(3) === q.correct);
+            return { opts, ans };
+        }
+
+        const gameData = {
+            red: [
+                {
+                    type: 'multiple',
+                    q: "מה גורם לרעידות החזקות ביותר בטיל ה-SLS?",
+                    correct: "המנועים העוצמתיים בזמן ההמראה",
+                    wrongs: ["הרוח בחלל", "תנועת האסטרונאוטים", "המפגש עם הירח"]
+                },
+                {
+                    type: 'click',
+                    q: "משימת זריזות! הקישו על העיגול 20 פעמים תוך 5 שניות!"
+                },
+                {
+                    type: 'fixed_multiple',
+                    q: "האם הרעידות של הטיל נחשבות בדרך כלל לדבר חיובי?",
+                    opts: [
+                        "א. כן, הן מוסיפות מהירות",
+                        "ב. לא, הן נחשבות ל\"רעש\" מזיק, אך בהמצאה שלנו הן מקור אנרגיה",
+                        "ג. כן, הן מחממות את הטיל",
+                        "ד. לא, הן משבשות את ה-GPS"
+                    ],
+                    ans: "ב. לא, הן נחשבות ל\"רעש\" מזיק, אך בהמצאה שלנו הן מקור אנרגיה"
+                },
+                {
+                    type: 'multiple',
+                    q: "באיזה שלב של הטיסה הרעידות הכי חזקות?",
+                    correct: "בזמן ההמראה ופריצת מחסום הקול",
+                    wrongs: ["בעת המעבר לחלל החיצון", "כשהטיל מתקרב לירח", "בזמן חזרה לאטמוספירה"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה קורה לאנרגיית הרעידות בטיל רגיל (ללא מערכת קצירה)?",
+                    correct: "היא הולכת לאיבוד כחום ורעש",
+                    wrongs: ["היא מאיצה את הטיל", "היא מטעינת סוללות גיבוי", "היא מסובבת טורבינות"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה ההשפעה של רעידות חזקות על ציוד אלקטרוני בטיל?",
+                    correct: "עלולות לגרום לנזק ותקלות אם לא מוגנות כראוי",
+                    wrongs: ["משפרות את ביצועי המעגלים", "מאיצות את מהירות העיבוד", "אין להן כל השפעה"]
+                },
+                {
+                    type: 'multiple',
+                    q: "באיזו יחידה מודדים תדירות רעידות?",
+                    correct: "הרץ (Hz)",
+                    wrongs: ["וואט (W)", "אמפר (A)", "ג'אול (J)"]
+                },
+                {
+                    type: 'multiple',
+                    q: "איזה כוח גורם לטיל לרעוד כשהמנועים פועלים?",
+                    correct: "כוח הדחף הלא-אחיד שנוצר בשריפת הדלק",
+                    wrongs: ["כוח הכבידה של הירח", "לחץ הרוח בגובה רב", "חיכוך האוויר עם הדלק"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה עדיף להשתמש בו כדי לבודד ציוד רגיש מרעידות בטיל?",
+                    correct: "בולמי זעזועים וחומרי בידוד אלסטיים",
+                    wrongs: ["חומרי בנייה קשיחים", "קירות עץ עבים", "חוטי מתכת מתוחים"]
+                },
+                {
+                    type: 'multiple',
+                    q: "כיצד מודדים עוצמת רעידות בטיל?",
+                    correct: "באמצעות חיישני תאוצה (אקסלרומטרים)",
+                    wrongs: ["באמצעות מד-לחץ", "על ידי ספירת גלים בקמרה", "באמצעות מד-חום"]
+                }
+            ],
+            orange: [
+                {
+                    type: 'multiple',
+                    q: "מה הפירוש של המילה 'פיזואלקטרי'?",
+                    correct: "חשמל הנוצר מלחץ או רעידה",
+                    wrongs: ["חשמל מבוסס מים", "סוללה שלא נגמרת", "מנוע סילון זעיר"]
+                },
+                {
+                    type: 'multiple',
+                    q: "אילו חומרים הם פיזואלקטריים?",
+                    correct: "קוורץ וקרמיקה מיוחדת",
+                    wrongs: ["זכוכית ואלומיניום", "ברזל ונחושת", "פלסטיק ורובר"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה קורה לחומר פיזואלקטרי כשמפעילים עליו לחץ?",
+                    correct: "הוא מייצר מתח חשמלי",
+                    wrongs: ["הוא מתחמם ונמס", "הוא הופך למגנט", "הוא מאבד את צורתו לצמיתות"]
+                },
+                {
+                    type: 'multiple',
+                    q: "איפה משתמשים בחומרים פיזואלקטריים בחיי היומיום?",
+                    correct: "בברז הגז ובשעוני קוורץ",
+                    wrongs: ["בלוחות סולאריים ובגנרטורים", "בסוללות ניקל-קדמיום", "בלמפות LED ובמסכי LCD"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה היתרון של קצירת אנרגיה מרעידות הטיל?",
+                    correct: "בזמן רעידת הטיל משקולת מכה על הדיסק הפיזואלקטרי ומייצרת חשמל",
+                    wrongs: ["מאיץ את הטיל בעשרות אחוזים", "מצנן את מנועי הטיל", "מגביר את עוצמת האות הרדיו"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מהו האפקט הפיזואלקטרי ההפוך?",
+                    correct: "הזנת חשמל לחומר גורמת לו להתכווץ או להתרחב",
+                    wrongs: ["שינוי טמפרטורה מייצר חשמל", "לחץ הופך לחום", "חשמל הופך לאור"]
+                },
+                {
+                    type: 'multiple',
+                    q: "כמה וולט בערך מייצר קריסטל פיזואלקטרי קטן בלחיצה אחת?",
+                    correct: "מספר וולט עד מאות וולט, תלוי בחומר ובעוצמת הלחץ",
+                    wrongs: ["תמיד בדיוק 5 וולט", "אפס וולט – הוא לא מייצר חשמל בפועל", "אלפי וולט בכל לחיצה"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה ההבדל בין קצירת אנרגיה פיזואלקטרית לפאנל סולארי?",
+                    correct: "פיזואלקטרי ממיר כוח מכני לחשמל, סולארי ממיר אור לחשמל",
+                    wrongs: ["שניהם ממירים חום לחשמל", "סולארי יעיל יותר בחלל תמיד", "אין הבדל עקרוני ביניהם"]
+                },
+                {
+                    type: 'multiple',
+                    q: "למה משתמשים בחומרים פיזואלקטריים בשעוני קוורץ?",
+                    correct: "הם רוטטים בתדירות מדויקת שמשמשת לסינכרון הזמן",
+                    wrongs: ["הם עמידים בפני חום", "הם זולים מאוד לייצור", "הם מייצרים אור המאיר את השעון"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה עיקרון 'גנרטור פיזואלקטרי' בטיל?",
+                    correct: "רעידות הטיל דוחסות את הגביש שמייצר זרם חשמלי",
+                    wrongs: ["הגביש קולט חום מהמנוע ומייצר חשמל", "אנרגיית השמש טוענת את הגביש", "הגביש מסתובב ומייצר אינדוקציה"]
+                }
+            ],
+            yellow: [
+                {
+                    type: 'multiple',
+                    q: "מה תפקידו של 'מיישר הזרם'?",
+                    correct: "להפוך זרם חילופין לזרם ישר שניתן לאגור",
+                    wrongs: ["להפוך את הטיל לישר", "לקרר את הלוויינים", "לשדר הודעות"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה ההבדל בין זרם ישר (DC) לזרם חילופין (AC)?",
+                    correct: "זרם ישר זורם בכיוון אחד קבוע, זרם חילופין משנה כיוון",
+                    wrongs: ["זרם ישר חזק יותר תמיד", "זרם חילופין מגיע רק מסוללות", "אין הבדל ביניהם"]
+                },
+                {
+                    type: 'click',
+                    q: "אתגר טעינה! הקישו 15 פעמים תוך 5 שניות כדי לטעון את הסוללה!"
+                },
+                {
+                    type: 'multiple',
+                    q: "מה תפקידו של הקבל במעגל?",
+                    correct: "אוגר ומשחרר אנרגיה חשמלית במהירות גבוהה",
+                    wrongs: ["ממיר חשמל לאור", "מחמם את האנרגיה", "מודד את מתח הזרם"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מדוע חשוב לאגור את האנרגיה הנקצרת בחלל?",
+                    correct: "כי ייצור האנרגיה לא רציף ויש לשמור אותה לשימוש מאוחר יותר",
+                    wrongs: ["כדי למנוע התחממות יתר של הטיל", "כי האנרגיה כבדה מדי לשאת", "כדי לשדר אותה חזרה לכדור הארץ"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מהו 'מייצב מתח' (Voltage Regulator) ולמה צריך אותו?",
+                    correct: "מכשיר שמחזיק את המתח יציב כדי שהציוד לא ייפגע",
+                    wrongs: ["מכשיר שמגביר מתח לצרכי שיגור", "חיישן שמודד את מתח הסוללה", "מנוע זעיר שמסובב גנרטור"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה ההבדל בין סוללה לקבל (Capacitor) מבחינת אגירת אנרגיה?",
+                    correct: "סוללה אוגרת יותר אנרגיה לאורך זמן, קבל מגיב מהיר יותר",
+                    wrongs: ["קבל אוגר יותר אנרגיה מסוללה", "סוללה מגיבה מהר יותר מקבל", "אין הבדל בין השניים"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מדוע לא ניתן להשתמש ישירות בזרם AC מהחיישן הפיזואלקטרי?",
+                    correct: "כי רוב המכשירים הדיגיטליים דורשים DC יציב",
+                    wrongs: ["כי AC מסוכן יותר לשימוש", "כי AC לא נוצר בחיישנים פיזואלקטריים", "כי AC מייצר יותר חום"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה הכוונה ביעילות המרה של 80% במערכת אנרגיה?",
+                    correct: "80% מהאנרגיה הנכנסת מנוצלת, 20% הולכת לאיבוד כחום",
+                    wrongs: ["המערכת עובדת 80% מהזמן", "80% מהמכשירים מקבלים חשמל", "20% מהאנרגיה מוגברת"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה הכוונה ב-'ניהול חום' של סוללה בחלל?",
+                    correct: "שמירה על טמפרטורה מתאימה כי קיצוניות חום/קור פוגעת בסוללה",
+                    wrongs: ["חימום הסוללה כדי לייצר חשמל", "קירור הסוללה תמיד עד לאפס", "מניעת שריפה על ידי פריקה מלאה"]
+                }
+            ],
+            green: [
+                {
+                    type: 'multiple',
+                    q: "מהו ננו לוויין?",
+                    correct: "לוויין זעיר וזול למחקר ומדע",
+                    wrongs: ["מזון אסטרונאוטים", "רכב שטח ירחי", "מנוע ה-SLS"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה היתרון העיקרי של ננו לוויין על פני לוויין רגיל?",
+                    correct: "קטן, קל וזול בהרבה לשיגור",
+                    wrongs: ["מהיר פי עשרה בחלל", "יכול לנחות על הירח", "פועל ללא אנרגיה"]
+                },
+                {
+                    type: 'multiple',
+                    q: "כיצד מקבל ננו לוויין את האנרגיה שלו בחלל?",
+                    correct: "מלוחות סולאריים זעירים שנפרסים לאחר השיגור",
+                    wrongs: ["מסוללות חד-פעמיות שנשלחות איתו", "מגלי רדיו שקולטים גלים מהאדמה", "מחיכוך עם גזי האטמוספירה"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה אפשר לעשות עם ננו לוויין שלא ניתן בלוויין גדול ויקר?",
+                    correct: "לשגר ניסויים מדעיים של תלמידי בית ספר",
+                    wrongs: ["לנחות על פני מאדים", "לצלם תמונות ברזולוציה גבוהה יותר", "לתקשר ישירות עם חלליות מאוישות"]
+                },
+                {
+                    type: 'multiple',
+                    q: "כיצד משוגר ננו לוויין לחלל בדרך כלל?",
+                    correct: "כנוסע-משנה על גבי טיל שיגור מסחרי",
+                    wrongs: ["משוגר לבדו ברקטה ייעודית", "מושק מהחלל על ידי אסטרונאוט", "מושלך ממטוס בגובה רב"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה גודלו הסטנדרטי של יחידת ננו לוויין בסיסית (1U)?",
+                    correct: "10×10×10 סנטימטר",
+                    wrongs: ["1×1×1 מטר", "50×50×50 סנטימטר", "5×5×5 מילימטר"]
+                },
+                {
+                    type: 'multiple',
+                    q: "כמה זמן בדרך כלל שורד ננו לוויין במסלול נמוך?",
+                    correct: "חודשים עד שנים אחדות לפני שחודר חזרה לאטמוספירה",
+                    wrongs: ["יום עד שבוע בלבד", "מאות שנים ללא דעיכה", "עד שהסוללה נגמרת ואז נשאר קפוא"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה מחיר שיגור ננו לוויין בהשוואה ללוויין מסורתי?",
+                    correct: "זול פי עשרות עד מאות",
+                    wrongs: ["יקר יותר בגלל הציוד הזעיר", "בעלות זהה בערך", "מחיר מסובסד על ידי ממשלות בלבד"]
+                },
+                {
+                    type: 'multiple',
+                    q: "כיצד יכולת קצירת אנרגיה מרעידות מועילה ל-ננו לוויין?",
+                    correct: "מוודא שיהיה לו מספיק אנרגיה לפתיחת הלוחות הסולאריים בחלל ולביצוע תפקידו",
+                    wrongs: ["מאפשרת לו לנוע מהר יותר במסלול", "מגבירה את עוצמת האות שלו", "מאפשרת נחיתה על הירח"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה ייחודי בגישת ננו לוויין לעומת לוויינים מסורתיים?",
+                    correct: "שימוש ברכיבים מדף הוצאה מן הכלל (COTS) זמינים מסחרית",
+                    wrongs: ["שימוש בחומרים שאינם קיימים בכדור הארץ", "בנייה ידנית על ידי אסטרונאוטים בחלל", "ביטול מוחלט של מערכות תקשורת"]
+                },
+                {
+                    type: 'multiple',
+                    q: "מה קורה ל-ננו לוויין בסוף חייו?",
+                    correct: "נשחק ונשרף כשחודר לאטמוספירה – ללא שאריות",
+                    wrongs: ["חוזר לכדור הארץ ונקלט בים", "נשאר במסלול לנצח", "מתפרק ויוצר לוויינים קטנים נוספים"]
+                },
+                {
+                    type: 'jump',
+                    q: "שגר את הלוויין! כולם לקפוץ עשר פעמים לחגיגה!",
+                    ans: "🚀 הלוויין שוגר בהצלחה!"
+                }
+            ]
+        };
+
+        const counters = { red: 0, orange: 0, yellow: 0, green: 0 };
+        let activeTimer = null;
+
+
+        // Always show welcome screen on every page load
+        window.addEventListener('DOMContentLoaded', function() {
+            var ws = document.getElementById('welcome-screen');
+            var gw = document.getElementById('game-wrapper');
+            ws.style.cssText = 'display:flex!important';
+            gw.style.cssText = 'display:none!important';
+            document.getElementById('instructions-overlay').classList.remove('active');
+        });
+
+        function showInstructions() {
+            document.getElementById('instructions-overlay').classList.add('active');
+        }
+
+        function closeInstructions() {
+            document.getElementById('instructions-overlay').classList.remove('active');
+        }
+
+        function startGame() {
+            var ws = document.getElementById('welcome-screen');
+            var gw = document.getElementById('game-wrapper');
+            ws.style.cssText = 'display:none!important';
+            gw.style.cssText = 'display:flex!important;flex-direction:column;align-items:center;width:100%';
+        }
+
+        // Initialize dots
+        Object.keys(gameData).forEach(color => {
+            const container = document.getElementById(`dots-${color}`);
+            gameData[color].forEach(() => {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                container.appendChild(dot);
+            });
+        });
+
+        function updateDots(color) {
+            const dots = document.querySelectorAll(`#dots-${color} .dot`);
+            dots.forEach((d, i) => {
+                if (i < counters[color]) d.classList.add('done');
+            });
+        }
+
+        function openCard(color) {
+            if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+
+            const modal = document.getElementById('modal');
+            const body = document.getElementById('modal-body');
+            const idx = counters[color] % gameData[color].length;
+            const q = gameData[color][idx];
+
+            body.innerHTML = '';
+            modal.classList.add('active');
+
+            const typeLabels = { multiple: '❓ שאלה', click: '👆 אתגר קליק', jump: '🦘 אתגר קפיצה', jump_multiple: '❓ שאלה + 🦘 אתגר קפיצה', fixed_multiple: '❓ שאלה' };
+
+            if (q.type === 'multiple') {
+                renderMultiple(body, q, color, typeLabels.multiple);
+            } else if (q.type === 'fixed_multiple') {
+                renderFixedMultiple(body, q, color, typeLabels.fixed_multiple);
+            } else if (q.type === 'click') {
+                renderClick(body, q, color, typeLabels.click);
+            } else if (q.type === 'jump') {
+                renderJump(body, q, color, typeLabels.jump);
+            } else if (q.type === 'jump_multiple') {
+                renderJumpMultiple(body, q, color, typeLabels.jump_multiple);
+            }
+        }
+
+        function renderMultiple(body, q, color, label) {
+            const { opts, ans } = buildOpts(q);
+            body.innerHTML = `
+                <div class="modal-tag">${label}</div>
+                <h2>${q.q}</h2>
+                <div class="options-grid" id="opts"></div>
+            `;
+            const grid = body.querySelector('#opts');
+            opts.forEach(o => {
+                const btn = document.createElement('button');
+                btn.className = 'options-btn';
+                btn.textContent = o;
+                btn.onclick = () => {
+                    const isCorrect = o === ans;
+                    grid.querySelectorAll('.options-btn').forEach(b => {
+                        b.onclick = null;
+                        if (b.textContent === ans) b.classList.add('correct');
+                    });
+                    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+                    setTimeout(() => showResult(body, isCorrect, ans, color), 800);
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderFixedMultiple(body, q, color, label) {
+            body.innerHTML = `
+                <div class="modal-tag">${label}</div>
+                <h2>${q.q}</h2>
+                <div class="options-grid" id="opts"></div>
+            `;
+            const grid = body.querySelector('#opts');
+            q.opts.forEach(o => {
+                const btn = document.createElement('button');
+                btn.className = 'options-btn';
+                btn.textContent = o;
+                btn.onclick = () => {
+                    const isCorrect = o === q.ans;
+                    grid.querySelectorAll('.options-btn').forEach(b => {
+                        b.onclick = null;
+                        if (b.textContent === q.ans) b.classList.add('correct');
+                    });
+                    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+                    setTimeout(() => showResult(body, isCorrect, q.ans, color), 800);
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderJumpMultiple(body, q, color, label) {
+            // Step 1: show multiple choice options
+            const { opts, ans } = buildOpts(q);
+            body.innerHTML = `
+                <div class="modal-tag">${label}</div>
+                <h2>${q.q}</h2>
+                <div class="options-grid" id="opts"></div>
+            `;
+            const grid = body.querySelector('#opts');
+            opts.forEach(o => {
+                const btn = document.createElement('button');
+                btn.className = 'options-btn';
+                btn.textContent = o;
+                btn.onclick = () => {
+                    const isCorrect = o === ans;
+                    grid.querySelectorAll('.options-btn').forEach(b => {
+                        b.onclick = null;
+                        if (b.textContent === ans) b.classList.add('correct');
+                    });
+                    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+                    // Step 2: after answer, show jump challenge
+                    setTimeout(() => {
+                        let timeLeft = 10;
+                        body.innerHTML = `
+                            <div class="modal-tag">🦘 אתגר קפיצה</div>
+                            <h2>${q.jumpQ}</h2>
+                            <div class="timer-display" id="t">${timeLeft}</div>
+                            <div style="color:rgba(255,255,255,0.5);font-size:0.85rem">קפצו עכשיו!</div>
+                        `;
+                        const tEl = body.querySelector('#t');
+                        activeTimer = setInterval(() => {
+                            timeLeft--;
+                            tEl.textContent = timeLeft;
+                            if (timeLeft <= 0) {
+                                clearInterval(activeTimer); activeTimer = null;
+                                showResult(body, isCorrect, q.ans, color);
+                            }
+                        }, 1000);
+                    }, 1000);
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderClick(body, q, color, label) {
+            const target = q.q.includes('15') ? 15 : 20;
+            let clickCount = 0;
+            let timeLeft = 5;
+            let started = false;
+
+            body.innerHTML = `
+                <div class="modal-tag">${label}</div>
+                <h2>${q.q}</h2>
+                <div id="read-countdown" style="font-size:1rem;color:rgba(255,255,255,0.5);margin:4px 0">קראו את השאלה... <span id="rc">5</span></div>
+                <div class="timer-display" id="t" style="visibility:hidden">${timeLeft}</div>
+                <button id="start-btn" disabled style="
+                    padding:12px 32px;border-radius:50px;border:2px solid rgba(78,204,163,0.4);
+                    background:rgba(78,204,163,0.08);color:#eef2ff;font-size:1rem;font-family:Heebo,sans-serif;
+                    font-weight:700;cursor:not-allowed;opacity:0.5;margin:8px auto;display:block;
+                ">▶ התחל</button>
+                <div class="click-circle" id="clk" style="pointer-events:none;opacity:0.4">${clickCount}</div>
+                <div style="color:rgba(255,255,255,0.5);font-size:0.85rem">לחצו בחוזקה!</div>
+            `;
+
+            const clkEl = body.querySelector('#clk');
+            const tEl = body.querySelector('#t');
+            const startBtn = body.querySelector('#start-btn');
+            const rcEl = body.querySelector('#rc');
+            const readDiv = body.querySelector('#read-countdown');
+
+            // 5s read countdown, then enable start button
+            let readLeft = 5;
+            const readTimer = setInterval(() => {
+                readLeft--;
+                if (rcEl) rcEl.textContent = readLeft;
+                if (readLeft <= 0) {
+                    clearInterval(readTimer);
+                    if (readDiv) readDiv.textContent = '✅ אפשר להתחיל!';
+                    startBtn.disabled = false;
+                    startBtn.style.cursor = 'pointer';
+                    startBtn.style.opacity = '1';
+                    startBtn.style.background = 'linear-gradient(90deg,#4ecca3,#2aa88e)';
+                    startBtn.style.color = '#0d1a15';
+                    startBtn.style.border = 'none';
+                }
+            }, 1000);
+
+            startBtn.onclick = () => {
+                if (started) return;
+                started = true;
+                startBtn.style.display = 'none';
+                tEl.style.visibility = 'visible';
+                clkEl.style.pointerEvents = 'auto';
+                clkEl.style.opacity = '1';
+
+                clkEl.onclick = () => {
+                    if (clickCount < 99) { clickCount++; clkEl.textContent = clickCount; }
+                };
+
+                activeTimer = setInterval(() => {
+                    timeLeft--;
+                    tEl.textContent = timeLeft;
+                    if (timeLeft <= 0) {
+                        clearInterval(activeTimer); activeTimer = null;
+                        const success = clickCount >= target;
+                        showResult(body, success, success ? `הצלחתם! ${clickCount} לחיצות! ⚡` : `${clickCount} לחיצות בלבד... נסו שוב!`, color);
+                    }
+                }, 1000);
+            };
+        }
+
+        function renderJump(body, q, color, label) {
+            let timeLeft = 10;
+            const answerText = q.ans || "כל הכבוד!";
+            const showKangaroo = color !== 'red';
+
+            body.innerHTML = `
+                <div class="modal-tag">${label}</div>
+                <h2>${q.q}</h2>
+                ${showKangaroo ? '<div class="jump-anim">🦘</div>' : ''}
+                <div id="read-countdown-j" style="font-size:1rem;color:rgba(255,255,255,0.5);margin:4px 0">קראו... <span id="rcj">5</span></div>
+                <div class="timer-display" id="t" style="visibility:hidden">${timeLeft}</div>
+                <button id="start-btn-j" disabled style="
+                    padding:12px 32px;border-radius:50px;border:2px solid rgba(78,204,163,0.4);
+                    background:rgba(78,204,163,0.08);color:#eef2ff;font-size:1rem;font-family:Heebo,sans-serif;
+                    font-weight:700;cursor:not-allowed;opacity:0.5;margin:8px auto;display:block;
+                ">▶ התחל</button>
+                <div style="color:rgba(255,255,255,0.5);font-size:0.85rem">קפצו עכשיו!</div>
+            `;
+
+            const tEl = body.querySelector('#t');
+            const startBtn = body.querySelector('#start-btn-j');
+            const rcEl = body.querySelector('#rcj');
+            const readDiv = body.querySelector('#read-countdown-j');
+
+            let readLeft = 5;
+            const readTimer = setInterval(() => {
+                readLeft--;
+                if (rcEl) rcEl.textContent = readLeft;
+                if (readLeft <= 0) {
+                    clearInterval(readTimer);
+                    if (readDiv) readDiv.textContent = '✅ אפשר להתחיל!';
+                    startBtn.disabled = false;
+                    startBtn.style.cursor = 'pointer';
+                    startBtn.style.opacity = '1';
+                    startBtn.style.background = 'linear-gradient(90deg,#4ecca3,#2aa88e)';
+                    startBtn.style.color = '#0d1a15';
+                    startBtn.style.border = 'none';
+                }
+            }, 1000);
+
+            startBtn.onclick = () => {
+                startBtn.style.display = 'none';
+                tEl.style.visibility = 'visible';
+                activeTimer = setInterval(() => {
+                    timeLeft--;
+                    tEl.textContent = timeLeft;
+                    if (timeLeft <= 0) {
+                        clearInterval(activeTimer); activeTimer = null;
+                        showResult(body, true, answerText, color);
+                    }
+                }, 1000);
+            };
+        }
+
+        function showResult(body, success, answerText, color) {
+            counters[color]++;
+            updateDots(color);
+
+            const icon = success ? '✅' : '❌';
+            const headline = success ? 'כל הכבוד!' : 'לא נורא, ממשיכים!';
+
+            body.innerHTML = `
+                <div class="result-panel">
+                    <div class="result-icon">${icon}</div>
+                    <h2>${headline}</h2>
+                    <div class="result-text">${answerText}</div>
+                    <button class="back-btn" onclick="closeModal()">חזרה למשחק ←</button>
+                </div>
+            `;
+        }
+
+        function closeModal() {
+            if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+        }
+
+        // Close on backdrop click
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
